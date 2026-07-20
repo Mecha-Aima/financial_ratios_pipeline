@@ -1,0 +1,14 @@
+[
+  {
+    "question": "What is Prudential's operating profit margin for FY2023? Express as a percentage.",
+    "expected": 24.5,
+    "source": "prudential_annual_report_2023.pdf",
+    "notes": "Operating profit / Revenue × 100. Replace with actual value from the report."
+  },
+  {
+    "question": "What is J Sainsbury's return on equity (ROE) for the year ended March 2023? Express as a percentage.",
+    "expected": 8.2,
+    "source": "sainsburys_annual_report_2023.pdf",
+    "notes": "Net income / Average shareholder equity × 100. Replace with actual value."
+  }
+]

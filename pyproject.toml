@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "financial-ratios-pipeline"
+version = "0.1.0"
+description = "Agentic financial-ratio extraction pipeline using Chandra OCR, GCS, Qdrant, and NVIDIA NIM"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # Agent harness and virtual filesystem
+    "mirage-ai[deepagents]>=0.0.1",   # pulls in deepagents>=0.6.12
+    "langchain-openai>=0.3.0",
+    "langchain-core>=0.3.0",
+    # Qdrant vector store
+    "qdrant-client>=1.9.0",
+    # GCS storage
+    "google-cloud-storage>=2.14.0",
+    # OCR: PDF rendering (fitz) + image handling
+    "PyMuPDF>=1.24.0",
+    "Pillow>=10.0.0",
+    # HTTP client for Chandra Modal endpoint
+    "httpx>=0.27.0",
+    # Embedding / NIM API client
+    "openai>=1.30.0",
+    # Chunking: token-accurate splitting
+    "tiktoken>=0.7.0",
+    # Config / secrets
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "python-dotenv>=1.0.0",
+    # Frontend
+    "streamlit>=1.35.0",
+    "aioboto3>=15.5.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-mock>=3.14.0",
+    "mypy>=1.10.0",
+    "ruff>=0.5.0",
+    "types-requests>=2.32.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: marks tests that require live external services (GCS, Qdrant, NIM, LangSmith)",
+]
+asyncio_mode = "auto"
