@@ -240,7 +240,7 @@ _PERCENT = {"%", "percent", "pct", "percentage"}
 
 
 def find_ground_truth(ticker: str, root: Path) -> Path | None:
-    """Locate ``<TICKER>.json`` or the AIA dataset's ``<TICKER>_ratios.json``, in any subfolder."""
+    """Locate ``<TICKER>.json`` or ``<TICKER>_ratios.json``, in any subfolder."""
     for name in (f"{ticker}.json", f"{ticker}_ratios.json"):
         if hits := sorted(root.rglob(name)):
             return hits[0]

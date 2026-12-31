@@ -97,7 +97,7 @@ def test_grounding_ignores_spacing_and_table_marks() -> None:
 
 
 def test_aia_ground_truth_file(tmp_path) -> None:  # noqa: ANN001
-    """AIA format: <TICKER>_ratios.json in a country folder, unit "percent" or none."""
+    """Per-country layout: <TICKER>_ratios.json in a country folder, unit "percent" or none."""
     from pathlib import Path
 
     from eval.evaluate import find_ground_truth

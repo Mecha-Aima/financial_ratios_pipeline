@@ -28,7 +28,7 @@ How to run the ratio pipeline, add a company, and read the results.
    }
    ```
 
-   - The AIA dataset's own files work as they are: `<TICKER>_ratios.json`, in any subfolder
+   - `<TICKER>_ratios.json` files also work, in any subfolder
      (for example `data/ground_truth/UK/CPG_ratios.json`). `sector` is optional.
    - `unit` is `ratio`, `x` (both plain numbers) or `%` / `percent`; no unit means a plain number.
      The evaluator converts the
