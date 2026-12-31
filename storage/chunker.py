@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from functools import cache
 from typing import Iterator
 
 import tiktoken
@@ -30,16 +31,19 @@ from config import settings
 
 # ── Tokeniser ─────────────────────────────────────────────────────────────────
 
-_ENCODING = tiktoken.get_encoding("cl100k_base")
+@cache
+def _encoding() -> tiktoken.Encoding:
+    """Load the tokenizer on first use; tiktoken downloads it, so not at import time."""
+    return tiktoken.get_encoding("cl100k_base")
 
 
 def _count_tokens(text: str) -> int:
-    return len(_ENCODING.encode(text))
+    return len(_encoding().encode(text))
 
 
 def _token_chunks(text: str, max_tokens: int, overlap: int) -> Iterator[str]:
     """Sliding-window token chunker for a block of text."""
-    tokens = _ENCODING.encode(text)
+    tokens = _encoding().encode(text)
     if len(tokens) <= max_tokens:
         yield text
         return
@@ -48,7 +52,7 @@ def _token_chunks(text: str, max_tokens: int, overlap: int) -> Iterator[str]:
     while start < len(tokens):
         end = min(start + max_tokens, len(tokens))
         chunk_tokens = tokens[start:end]
-        yield _ENCODING.decode(chunk_tokens)
+        yield _encoding().decode(chunk_tokens)
         if end == len(tokens):
             break
         start += max_tokens - overlap

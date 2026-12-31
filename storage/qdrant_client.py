@@ -22,6 +22,11 @@ from typing import Any
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
     Distance,
+    FieldCondition,
+    Filter,
+    FilterSelector,
+    MatchValue,
+    PayloadSchemaType,
     PointStruct,
     VectorParams,
 )
@@ -65,6 +70,7 @@ class QdrantStore:
         existing = {c.name for c in self._client.get_collections().collections}
         if self._collection in existing:
             log.info("Collection '%s' already exists — skipping creation.", self._collection)
+            self._index_source()
             return
 
         self._client.create_collection(
@@ -75,6 +81,11 @@ class QdrantStore:
             ),
         )
         log.info("Created Qdrant collection '%s' (dim=%d).", self._collection, settings.nim_embed_dimensions)
+        self._index_source()
+
+    def _index_source(self) -> None:
+        """Keyword index on ``source``; Qdrant Cloud strict mode needs it to filter by report."""
+        self._client.create_payload_index(self._collection, "source", PayloadSchemaType.KEYWORD)
 
     # ── Upsert ────────────────────────────────────────────────────────────────
 
@@ -117,9 +128,11 @@ class QdrantStore:
         self,
         query_vector: list[float],
         top_k: int = 5,
+        source: str | None = None,
     ) -> list[dict[str, Any]]:
         """
-        Retrieve the top-k most similar chunks for a query embedding.
+        Retrieve the top-k most similar chunks for a query embedding,
+        optionally restricted to one source document (e.g. ``"SBRY_2025.md"``).
 
         Returns
         -------
@@ -132,6 +145,11 @@ class QdrantStore:
             query=query_vector,
             limit=top_k,
             with_payload=True,
+            query_filter=(
+                Filter(must=[FieldCondition(key="source", match=MatchValue(value=source))])
+                if source
+                else None
+            ),
         )
         results = []
         for hit in response.points:
@@ -141,6 +159,15 @@ class QdrantStore:
         return results
 
     # ── Delete ────────────────────────────────────────────────────────────────
+
+    def delete_source(self, source: str) -> None:
+        """Remove every chunk of one source document, so re-ingesting doesn't duplicate it."""
+        self._client.delete(
+            collection_name=self._collection,
+            points_selector=FilterSelector(
+                filter=Filter(must=[FieldCondition(key="source", match=MatchValue(value=source))])
+            ),
+        )
 
     def delete_all(self) -> None:
         """Drop and recreate the collection (clears all data)."""
