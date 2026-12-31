@@ -135,3 +135,13 @@ def test_deep_agent_graph_produces_report(monkeypatch: pytest.MonkeyPatch) -> No
     result = runner.extract_ratios("SBRY", "2025", agent=agent)
     assert result.report.ticker == "SBRY"
     assert result.report.ratios[0].source[0].page == "112"
+
+
+def test_target_ratios_from_aia_file() -> None:
+    fixtures = Path(__file__).parent / "fixtures"
+    assert runner.target_ratios("CPG", fixtures) == [
+        "Current Ratio",
+        "Debt Ratio",
+        "Operating Margin",
+        "Net Profit Margin",
+    ]

@@ -47,6 +47,7 @@ from mirage.resource.ram import RAMResource
 from agent.prompts import RATIOS, applicable_ratios, ratio_instructions
 from agent.schemas import RatioReport
 from agent.tools import AGENT_TOOLS
+from eval.evaluate import find_ground_truth
 from config import settings
 
 log = logging.getLogger(__name__)
@@ -172,8 +173,8 @@ class RunResult:
 
 def target_ratios(ticker: str, ground_truth_dir: Path = Path("data/ground_truth")) -> list[str]:
     """Ratios to attempt: those in the ticker's ground truth if present, else all that apply."""
-    gt_path = ground_truth_dir / f"{ticker}.json"
-    if not gt_path.exists():
+    gt_path = find_ground_truth(ticker, ground_truth_dir)
+    if gt_path is None:
         return applicable_ratios(None)
     gt = json.loads(gt_path.read_text())
     allowed = applicable_ratios(gt.get("sector"))

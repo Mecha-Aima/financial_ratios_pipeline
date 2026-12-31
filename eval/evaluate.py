@@ -236,8 +236,20 @@ def evaluate_dataset(
 
 # ── Structured report evaluation (Phase 7) ────────────────────────────────────
 
+_PERCENT = {"%", "percent", "pct", "percentage"}
+
+
+def find_ground_truth(ticker: str, root: Path) -> Path | None:
+    """Locate ``<TICKER>.json`` or the AIA dataset's ``<TICKER>_ratios.json``, in any subfolder."""
+    for name in (f"{ticker}.json", f"{ticker}_ratios.json"):
+        if hits := sorted(root.rglob(name)):
+            return hits[0]
+    return None
+
+
 def _to_unit(value: float, unit: str, target: str) -> float:
     """Convert between fraction and percentage; 'ratio' and 'x' are both plain numbers."""
+    unit = "%" if unit.lower() in _PERCENT else unit
     if unit == target or {unit, target} <= {"ratio", "x"}:
         return value
     return value * 100 if target == "%" else value / 100

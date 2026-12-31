@@ -93,5 +93,5 @@ if result:
         )
     else:
         st.info(
-            f"No ground truth at data/ground_truth/{result['ticker']}.json, so nothing was graded."
+            f"No ground truth for {result['ticker']} in data/ground_truth/, so nothing was graded."
         )

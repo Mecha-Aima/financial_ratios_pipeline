@@ -14,7 +14,7 @@ from pathlib import Path
 
 from agent.runner import extract_ratios
 from config import settings
-from eval.evaluate import evaluate_report, ungrounded_sources
+from eval.evaluate import evaluate_report, find_ground_truth, ungrounded_sources
 
 MD_CACHE = Path("data/markdown_cache")
 GROUND_TRUTH = Path("data/ground_truth")
@@ -64,8 +64,8 @@ def run_company(ticker: str, fiscal_year: str, pdf_path: Path | None = None) -> 
     run = extract_ratios(ticker, fiscal_year)
     t2 = time.perf_counter()
 
-    gt_path = GROUND_TRUTH / f"{ticker}.json"
-    gt = json.loads(gt_path.read_text()) if gt_path.exists() else None
+    gt_path = find_ground_truth(ticker, GROUND_TRUTH)
+    gt = json.loads(gt_path.read_text()) if gt_path else None
     return {
         "ticker": ticker,
         "fiscal_year": fiscal_year,

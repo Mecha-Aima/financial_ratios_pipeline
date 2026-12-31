@@ -1,0 +1,29 @@
+{
+  "ticker": "CPG",
+  "company_name": "Compass Group PLC",
+  "country": "UK",
+  "ratios": {
+    "Current Ratio": {
+      "2025": 0.73,
+      "2024": 0.74,
+      "source": "Stock Analysis / Yahoo Finance"
+    },
+    "Debt Ratio": {
+      "2025": 0.71,
+      "2024": 0.72,
+      "source": "Stock Analysis / WSJ"
+    },
+    "Operating Margin": {
+      "2025": 6.43,
+      "2024": 6.15,
+      "unit": "percent",
+      "source": "Stock Analysis / WSJ"
+    },
+    "Net Profit Margin": {
+      "2025": 4.08,
+      "2024": 3.37,
+      "unit": "percent",
+      "source": "Simply Wall St / Stock Analysis"
+    }
+  }
+}

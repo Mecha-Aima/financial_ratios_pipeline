@@ -28,7 +28,10 @@ How to run the ratio pipeline, add a company, and read the results.
    }
    ```
 
-   - `unit` is `ratio`, `x` (both plain numbers) or `%`. The evaluator converts the
+   - The AIA dataset's own files work as they are: `<TICKER>_ratios.json`, in any subfolder
+     (for example `data/ground_truth/UK/CPG_ratios.json`). `sector` is optional.
+   - `unit` is `ratio`, `x` (both plain numbers) or `%` / `percent`; no unit means a plain number.
+     The evaluator converts the
      ground truth into each ratio's own unit (see `RATIOS` in `agent/prompts.py`),
      so `0.071` with unit `ratio` and `7.1` with unit `%` both work for Gross Margin.
    - Ratio names must match `agent/prompts.py`. Other names are ignored.

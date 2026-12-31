@@ -94,3 +94,29 @@ def test_grounding_ignores_spacing_and_table_marks() -> None:
     )
     markdown = "| **Total current assets** | 4,200 |\n| Total current liabilities | (5,800) |"
     assert ungrounded_sources(report, markdown) == ["Current Ratio: Total current liabilities"]
+
+
+def test_aia_ground_truth_file(tmp_path) -> None:  # noqa: ANN001
+    """AIA format: <TICKER>_ratios.json in a country folder, unit "percent" or none."""
+    from pathlib import Path
+
+    from eval.evaluate import find_ground_truth
+
+    (tmp_path / "UK").mkdir()
+    fixture = Path(__file__).parent / "fixtures" / "CPG_ratios.json"
+    (tmp_path / "UK" / "CPG_ratios.json").write_text(fixture.read_text())
+    gt_path = find_ground_truth("CPG", tmp_path)
+    assert gt_path == tmp_path / "UK" / "CPG_ratios.json"
+    assert find_ground_truth("MISSING", tmp_path) is None
+
+    report = _report(
+        Current_Ratio=0.73, Debt_Ratio=0.9, Operating_Margin=6.41, Net_Profit_Margin=4.08
+    )
+    rows = {r["ratio_name"]: r for r in evaluate_report(report, gt_path, "2025", tolerance=0.1)}
+    assert (
+        rows["Operating Margin"]["expected"] == 6.4 and rows["Operating Margin"]["status"] == "pass"
+    )
+    assert rows["Net Profit Margin"]["status"] == "pass"
+    assert rows["Current Ratio"]["status"] == "pass"
+    assert rows["Debt Ratio"]["status"] == "fail"
+    assert rows["Debt Ratio"]["gt_source"] == "Stock Analysis / WSJ"
