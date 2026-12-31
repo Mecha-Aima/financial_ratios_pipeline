@@ -7,7 +7,8 @@ How to run the ratio pipeline, add a company, and read the results.
 1. `cp .env.example .env` and fill in GCS, Qdrant, NVIDIA NIM, LangSmith and the Chandra endpoint.
 2. `uv sync --dev`
 3. Check the services: `uv run pytest -m integration tests/test_connectivity.py`
-   The Chandra OCR endpoint has to be deployed on Modal for the OCR test to pass.
+   The Chandra OCR endpoint has to be deployed on Modal for the OCR test to pass
+   (see [ocr_server/README.md](../ocr_server/README.md)).
 
 ## Add a company
 

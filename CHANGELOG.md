@@ -15,6 +15,8 @@ All notable changes to the Financial Ratios Pipeline project are documented in t
 * **Phase 9**: `frontend/app.py` rebuilt around upload → ratio cards with citations → color-coded evaluation.
 * **Phase 10**: `pipeline.py` (OCR → GCS + Qdrant → agent → evaluation for one company),
   `scripts/run_regression.py` (accuracy, grounding and latency report), `docs/RUNBOOK.md`.
+* `ocr_server/`: the original Chandra OCR 2 Modal server (`app.py`, app `pdf-ocr-server`) and its batch
+  client (`inference.py`). The default `CHANDRA_MODAL_ENDPOINT` now points at `pdf-ocr-server`.
 * Fixes: the agent's iteration cap is now applied as a recursion limit (`create_deep_agent` has no
   `max_iterations`); the tokenizer loads on first use instead of at import; Qdrant gets a `source`
   index, a per-report search filter and a per-report delete so re-ingesting doesn't duplicate chunks.

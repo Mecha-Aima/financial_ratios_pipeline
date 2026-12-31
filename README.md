@@ -24,6 +24,8 @@ against ground truth and checks that every cited snippet really appears in the O
 4. App: `uv run streamlit run frontend/app.py`
 5. Regression over several companies: `uv run python -m scripts.run_regression SBRY:2025 PRU:2025`
 
+The OCR server itself is in [ocr_server/](ocr_server/README.md).
+
 See [docs/RUNBOOK.md](docs/RUNBOOK.md) for adding a company, the ground-truth format and reading results.
 
 ## Phases
