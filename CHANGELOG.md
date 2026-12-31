@@ -4,44 +4,61 @@ All notable changes to the Financial Ratios Pipeline project are documented in t
 
 ## [Unreleased]
 
+### Phases 6–10
+
+* **Phase 6**: `agent/schemas.py` (`SourceEntity`, `RatioResult`, `RatioReport`), ratio definitions and
+  sector rules in `agent/prompts.py`, a `compute_ratio` tool, and `extract_ratios()` in `agent/runner.py`,
+  which returns a validated `RatioReport` through structured output. `retrieve_chunks` can search one report.
+* **Phase 7**: `evaluate_report()` grades a report against `data/ground_truth/<TICKER>.json` with
+  explicit unit conversion; `ungrounded_sources()` flags cited text missing from the OCR markdown.
+* **Phase 8**: each extraction is one named, tagged LangSmith trace; its run id is returned.
+* **Phase 9**: `frontend/app.py` rebuilt around upload → ratio cards with citations → color-coded evaluation.
+* **Phase 10**: `pipeline.py` (OCR → GCS + Qdrant → agent → evaluation for one company),
+  `scripts/run_regression.py` (accuracy, grounding and latency report), `docs/RUNBOOK.md`.
+* `ocr_server/`: the original Chandra OCR 2 Modal server (`app.py`, app `pdf-ocr-server`) and its batch
+  client (`inference.py`). The default `CHANDRA_MODAL_ENDPOINT` now points at `pdf-ocr-server`.
+* Fixes: the agent's iteration cap is now applied as a recursion limit (`create_deep_agent` has no
+  `max_iterations`); the tokenizer loads on first use instead of at import; Qdrant gets a `source`
+  index, a per-report search filter and a per-report delete so re-ingesting doesn't duplicate chunks.
+
 ### Current Project Status (Phases 0–5)
 
-The core pipeline components for Phases 0 to 5 of the [development plan](file:///Users/aimenmalik/development/financial_ratios_pipeline/development_plan.md) have been implemented, primarily using mocks for unit tests. However, live integration tests and full Mirage workspace mounting are still pending.
+The core pipeline components for Phases 0 to 5 of the [development plan](development_plan.md) have been implemented, primarily using mocks for unit tests. However, live integration tests and full Mirage workspace mounting are still pending.
 
 #### Done:
 * **Phase 0 (Environment and Scaffolding)**:
-  * Centralized configuration in [config.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/config.py) using `pydantic-settings` to load configuration values.
+  * Centralized configuration in [config.py](config.py) using `pydantic-settings` to load configuration values.
   * Sane default placeholders for variables in case `.env` is absent during unit testing.
-  * Basic smoke test [tests/test_phase0_smoke.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/tests/test_phase0_smoke.py) to assert config fields and package importability.
+  * Basic smoke test [tests/test_phase0_smoke.py](tests/test_phase0_smoke.py) to assert config fields and package importability.
 * **Phase 1 (OCR)**:
-  * PDF page rasterization using PyMuPDF (`fitz`) and page-level OCR using the Chandra vLLM Modal endpoint in [ocr/parse.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/ocr/parse.py).
+  * PDF page rasterization using PyMuPDF (`fitz`) and page-level OCR using the Chandra vLLM Modal endpoint in [ocr/parse.py](ocr/parse.py).
   * Concurrency using `ThreadPoolExecutor` to perform page OCR in parallel.
-  * Basic mock-based unit tests in [tests/test_phase1_ocr.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/tests/test_phase1_ocr.py).
+  * Basic mock-based unit tests in [tests/test_phase1_ocr.py](tests/test_phase1_ocr.py).
 * **Phase 2 (Storage)**:
-  * Google Cloud Storage module in [ingestion/gcs_store.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/ingestion/gcs_store.py) to upload, list, and download OCR-ed Markdown files.
-  * Mock-based storage unit tests in [tests/test_phase2_ingestion.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/tests/test_phase2_ingestion.py).
+  * Google Cloud Storage module in [ingestion/gcs_store.py](ingestion/gcs_store.py) to upload, list, and download OCR-ed Markdown files.
+  * Mock-based storage unit tests in [tests/test_phase2_ingestion.py](tests/test_phase2_ingestion.py).
 * **Phase 3 (Chunking, Embedding, Vector Store)**:
-  * Token-accurate Markdown chunker in [ingestion/chunker.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/ingestion/chunker.py) that preserves page boundaries (`---` marker) and heading hierarchies.
-  * Qdrant collection setup, point upsert, and payload queries in [ingestion/vector_store.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/ingestion/vector_store.py).
-  * NVIDIA NIM embedding integration using `nv-embedqa-e5-v5` model in [retrieval/embedder.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/retrieval/embedder.py).
-  * Retriever module in [retrieval/retriever.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/retrieval/retriever.py) that embeds queries and searches Qdrant.
-  * Mock-based vector store and retrieval unit tests in [tests/test_phase2_ingestion.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/tests/test_phase2_ingestion.py) and [tests/test_phase3_retrieval.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/tests/test_phase3_retrieval.py).
+  * Token-accurate Markdown chunker in [ingestion/chunker.py](ingestion/chunker.py) that preserves page boundaries (`---` marker) and heading hierarchies.
+  * Qdrant collection setup, point upsert, and payload queries in [ingestion/vector_store.py](ingestion/vector_store.py).
+  * NVIDIA NIM embedding integration using `nv-embedqa-e5-v5` model in [retrieval/embedder.py](retrieval/embedder.py).
+  * Retriever module in [retrieval/retriever.py](retrieval/retriever.py) that embeds queries and searches Qdrant.
+  * Mock-based vector store and retrieval unit tests in [tests/test_phase2_ingestion.py](tests/test_phase2_ingestion.py) and [tests/test_phase3_retrieval.py](tests/test_phase3_retrieval.py).
 * **Phase 5 (Math and Retrieval Tools)**:
-  * Safe AST evaluator [agent/tools.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/agent/tools.py) restricting operators to standard math operations (`+`, `-`, `*`, `/`, `**`, `()`) and variable mapping.
+  * Safe AST evaluator [agent/tools.py](agent/tools.py) restricting operators to standard math operations (`+`, `-`, `*`, `/`, `**`, `()`) and variable mapping.
   * LangChain tools (`retrieve_chunks` and `safe_calc`) registered in `agent/tools.py`.
-  * Unit tests in [tests/test_phase4_agent_tools.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/tests/test_phase4_agent_tools.py).
+  * Unit tests in [tests/test_phase4_agent_tools.py](tests/test_phase4_agent_tools.py).
 * **Phase 7 (Evaluation Node)**:
-  * Basic deterministic evaluation scorer in [evaluation/scorer.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/evaluation/scorer.py) matching extracted answers to ground truth with tolerance.
-  * Scorer unit tests in [tests/test_phase5_evaluation.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/tests/test_phase5_evaluation.py).
+  * Basic deterministic evaluation scorer in [evaluation/scorer.py](evaluation/scorer.py) matching extracted answers to ground truth with tolerance.
+  * Scorer unit tests in [tests/test_phase5_evaluation.py](tests/test_phase5_evaluation.py).
 * **Phase 9 (Frontend UI)**:
-  * Basic Streamlit UI in [frontend/app.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/frontend/app.py) containing sidebar config information, an interactive Q&A text field that queries the agent runner, and an evaluation panel that uploads a local JSONL file to compare outputs.
+  * Basic Streamlit UI in [frontend/app.py](frontend/app.py) containing sidebar config information, an interactive Q&A text field that queries the agent runner, and an evaluation panel that uploads a local JSONL file to compare outputs.
 * **Phase 0 Connectivity Tests (Passed & Verified)**:
-  * Implemented and verified live integration tests for GCS, Qdrant Cloud, NVIDIA NIM, and Chandra OCR on Modal in [tests/test_connectivity.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/tests/test_connectivity.py).
+  * Implemented and verified live integration tests for GCS, Qdrant Cloud, NVIDIA NIM, and Chandra OCR on Modal in [tests/test_connectivity.py](tests/test_connectivity.py).
   * Aligned Chandra OCR parsing payload to use PNG instead of JPEG base64 and standard `max_completion_tokens` parameter.
 * **Phase 4 (Mirage Workspace Assembly)**:
-  * Centralized Mirage Workspace configuration in [agent/workspace.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/agent/workspace.py).
+  * Centralized Mirage Workspace configuration in [agent/workspace.py](agent/workspace.py).
   * Assembled the full workspace mounting `/markdown` (read-only GCSResource), `/pdfs` (read-only DiskResource pointing to local raw PDFs), `/ground_truth` (read-only DiskResource pointing to ground truth directory), and `/` (RAMResource for agent scratch).
-  * Wrote automated unit and integration tests in [tests/test_mirage_workspace.py](file:///Users/aimenmalik/development/financial_ratios_pipeline/tests/test_mirage_workspace.py) to assert compilation, workspace access, and read-only write prevention.
+  * Wrote automated unit and integration tests in [tests/test_mirage_workspace.py](tests/test_mirage_workspace.py) to assert compilation, workspace access, and read-only write prevention.
 
 #### What's Left (To Complete):
 * **Phase 6 (Agent Assembly & Structured Outputs)**:

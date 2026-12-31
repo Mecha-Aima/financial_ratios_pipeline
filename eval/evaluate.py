@@ -18,6 +18,13 @@ Public API
 ``evaluate_dataset(dataset_path) -> EvalReport``
     Run all questions in a JSONL ground-truth file through the agent and
     produce a summary report.
+
+``evaluate_report(report, ground_truth, year) -> list[dict]``
+    Compare a structured ``RatioReport`` with a ground-truth JSON
+    (development plan, section 5a), converting units deterministically.
+
+``ungrounded_sources(report, markdown) -> list[str]``
+    List cited ``source_text`` snippets that don't appear in the report markdown.
 """
 
 from __future__ import annotations
@@ -29,6 +36,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from agent.prompts import RATIOS
+from agent.schemas import RatioReport
 from config import settings
 
 log = logging.getLogger(__name__)
@@ -223,3 +232,76 @@ def evaluate_dataset(
 
     log.info("Evaluation complete: %s", report.summary())
     return report
+
+
+# ── Structured report evaluation (Phase 7) ────────────────────────────────────
+
+_PERCENT = {"%", "percent", "pct", "percentage"}
+
+
+def find_ground_truth(ticker: str, root: Path) -> Path | None:
+    """Locate ``<TICKER>.json`` or ``<TICKER>_ratios.json``, in any subfolder."""
+    for name in (f"{ticker}.json", f"{ticker}_ratios.json"):
+        if hits := sorted(root.rglob(name)):
+            return hits[0]
+    return None
+
+
+def _to_unit(value: float, unit: str, target: str) -> float:
+    """Convert between fraction and percentage; 'ratio' and 'x' are both plain numbers."""
+    unit = "%" if unit.lower() in _PERCENT else unit
+    if unit == target or {unit, target} <= {"ratio", "x"}:
+        return value
+    return value * 100 if target == "%" else value / 100
+
+
+def evaluate_report(
+    report: RatioReport,
+    ground_truth: dict | Path,
+    year: str,
+    tolerance: float | None = None,
+) -> list[dict]:
+    """
+    Grade each ratio against ground truth after converting it to the ratio's
+    canonical unit; values are rounded to 1 decimal place before comparison.
+    """
+    tol = tolerance if tolerance is not None else settings.eval_tolerance
+    gt = json.loads(ground_truth.read_text()) if isinstance(ground_truth, Path) else ground_truth
+    results = []
+    for r in report.ratios:
+        entry = gt.get("ratios", {}).get(r.ratio_name)
+        if not entry or year not in entry or r.ratio_name not in RATIOS:
+            results.append(
+                {"ratio_name": r.ratio_name, "actual": r.value, "status": "no_ground_truth"}
+            )
+            continue
+        unit = RATIOS[r.ratio_name][1]
+        expected = round(_to_unit(float(entry[year]), entry.get("unit", "ratio"), unit), 1)
+        actual = round(r.value, 1)
+        delta = round(abs(expected - actual), 3)
+        results.append({
+            "ratio_name": r.ratio_name,
+            "expected": expected,
+            "actual": actual,
+            "unit": unit,
+            "delta": delta,
+            "status": "pass" if delta <= tol else "fail",
+            "gt_source": entry.get("source", ""),
+        })
+    return results
+
+
+def _normalize(text: str) -> str:
+    """Collapse whitespace and markdown table/emphasis marks so OCR spacing doesn't matter."""
+    return re.sub(r"\s+", " ", re.sub(r"[|*_`]", " ", text)).strip().lower()
+
+
+def ungrounded_sources(report: RatioReport, markdown: str) -> list[str]:
+    """Return the cited source_text snippets that are not present in the markdown."""
+    haystack = _normalize(markdown)
+    return [
+        f"{r.ratio_name}: {e.entity_name}"
+        for r in report.ratios
+        for e in r.source
+        if _normalize(e.source_text) not in haystack
+    ]

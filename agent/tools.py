@@ -118,7 +118,7 @@ def safe_eval_expression(expression: str, variables: dict[str, float] | None = N
 # ── LangChain Tools ───────────────────────────────────────────────────────────
 
 @tool
-def retrieve_chunks(query: str, top_k: int = 5) -> str:
+def retrieve_chunks(query: str, top_k: int = 5, source: str | None = None) -> str:
     """
     Search the financial document vector store for relevant Markdown chunks.
 
@@ -131,6 +131,8 @@ def retrieve_chunks(query: str, top_k: int = 5) -> str:
         A natural-language search query describing the information needed.
     top_k:
         Number of document chunks to retrieve (default 5).
+    source:
+        Optional report file name (e.g. ``"SBRY_2025.md"``) to search one company only.
 
     Returns
     -------
@@ -138,7 +140,7 @@ def retrieve_chunks(query: str, top_k: int = 5) -> str:
         Formatted context block containing the most relevant passages,
         each tagged with its source file and page number.
     """
-    results = retrieve(query, top_k=top_k)
+    results = retrieve(query, top_k=top_k, source=source)
     if not results:
         return "No relevant passages found."
 
@@ -188,6 +190,23 @@ def safe_calc(expression: str) -> str:
         return f"ERROR: {exc}"
 
 
+@tool
+def compute_ratio(name: str, formula: str, variables: dict[str, float]) -> str:
+    """
+    Compute a named financial ratio from a formula and the figures it uses.
+
+    Example: name="Current Ratio", formula="current_assets / current_liabilities",
+    variables={"current_assets": 4200.0, "current_liabilities": 5800.0}.
+    Returns the result with the formula, or a message starting with "ERROR:".
+    """
+    try:
+        value = safe_eval_expression(formula, variables)
+    except (ValueError, SyntaxError, ZeroDivisionError, TypeError) as exc:
+        log.warning("compute_ratio error for %s %r: %s", name, formula, exc)
+        return f"ERROR: {exc}"
+    return f"{name} = {formula} = {value:.6g}"
+
+
 # ── Tool registry ─────────────────────────────────────────────────────────────
 
-AGENT_TOOLS = [retrieve_chunks, safe_calc]
+AGENT_TOOLS = [retrieve_chunks, safe_calc, compute_ratio]

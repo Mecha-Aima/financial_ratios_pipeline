@@ -60,5 +60,5 @@ def test_retrieve_calls_embed_and_search() -> None:
         from storage.retriever import retrieve
         results = retrieve("What is P/E ratio?", top_k=3, store=mock_store)
 
-    mock_store.search.assert_called_once_with(fake_vec, top_k=3)
+    mock_store.search.assert_called_once_with(fake_vec, top_k=3, source=None)
     assert results == fake_results

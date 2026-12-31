@@ -103,7 +103,7 @@ class Settings(BaseSettings):
 
     # ── Chandra Modal OCR ────────────────────────────────────────────────────
     chandra_modal_endpoint: str = Field(
-        default="https://mecha-aima--chandra-ocr-server-vllmserver-serve.modal.run",
+        default="https://mecha-aima--pdf-ocr-server-vllmserver-serve.modal.run",
         description="Base URL of the Modal-hosted Chandra OCR vLLM server.",
     )
     chandra_modal_model: str = Field(

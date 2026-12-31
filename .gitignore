@@ -45,7 +45,13 @@ htmlcov/
 
 # Project Specific
 .env
-data/markdown_cache/
-data/raw_pdfs/
+# Keep the empty folders in a fresh clone, ignore what goes in them
+data/markdown_cache/*
+!data/markdown_cache/.gitkeep
+data/raw_pdfs/*
+!data/raw_pdfs/.gitkeep
+data/ground_truth/*
+!data/ground_truth/.gitkeep
 metrics/
 .claude/
+reports/
